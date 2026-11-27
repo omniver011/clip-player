@@ -13,7 +13,7 @@ h1{font-size:18px;margin:4px 0 12px}
 button{font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
 button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
 #st{color:var(--mut);font-size:14px}
-ol{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:6px}#list{max-height:45vh;overflow-y:auto;overscroll-behavior:contain}
 li{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);cursor:pointer}
 li.on{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
 li .t{font-family:ui-monospace,monospace;color:var(--ac);font-weight:600;white-space:nowrap}
@@ -58,7 +58,7 @@ let P,cur=-1,loaded=false;
 const st=t=>document.getElementById("st").textContent=t;
 const gi=i=>GROUPS.indexOf(SEG[i].g);
 const firstOf=k=>SEG.findIndex(x=>x.g===GROUPS[k]);
-function mark(){[...list.children].forEach((li,i)=>li.classList.toggle("on",i===cur)); const on=list.children[cur]; on&&on.scrollIntoView({block:"nearest"});}
+function mark(){[...list.children].forEach((li,i)=>li.classList.toggle("on",i===cur)); const on=list.children[cur]; if(on){const t=on.offsetTop-list.offsetTop; if(t<list.scrollTop||t+on.offsetHeight>list.scrollTop+list.clientHeight) list.scrollTop=t-list.clientHeight/2+on.offsetHeight/2;}}
 function go(i){ while(i>=0&&i<SEG.length&&isOff(i)) i++; if(i<0||i>=SEG.length){ P&&P.pauseVideo(); st("끝"); cur=-1; mark(); return; } cur=i; mark();
   if(loaded){ P.seekTo(SEG[i].a,true); P.playVideo(); } else { P.loadVideoById({videoId:VID,startSeconds:SEG[i].a}); loaded=true; } st(`편집점 ${gi(i)+1}/${GROUPS.length} · ${fmt(SEG[i].a)}~${fmt(SEG[i].b)}`); }
 function goGroup(k){ if(k<0) k=0; if(k>=GROUPS.length){ P.pauseVideo(); st("마지막 편집점입니다"); return; } go(firstOf(k)); }
